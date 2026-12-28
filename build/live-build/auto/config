@@ -5,6 +5,11 @@
 # prepares. Keep this file free of environment-specific paths: everything it
 # needs is either a Debian archive or staged into config/includes.chroot by
 # the build script.
+#
+# Only options that have been exercised by a real build belong here. The first
+# image is a bring-up target, not a release, so this stays close to the Debian
+# defaults: notably the bootloaders are left at syslinux plus grub-efi, which
+# produces an image that boots on both BIOS and UEFI firmware.
 set -e
 
 lb config noauto \
@@ -13,17 +18,12 @@ lb config noauto \
   --architectures amd64 \
   --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid \
-  --bootloader grub-efi \
   --debian-installer none \
   --apt-recommends false \
-  --apt-indices false \
-  --firmware-chroot true \
   --iso-application "RigelOS" \
   --iso-preparer "RigelOS Project" \
   --iso-publisher "RigelOS Project; https://github.com/ltnproject/rigelos" \
   --iso-volume "RIGELOS_0_1" \
   --memtest none \
-  --syslinux-theme none \
-  --zsync false \
-  --bootappend-live "boot=live components quiet splash loglevel=3" \
+  --bootappend-live "boot=live components quiet splash loglevel=3 console=ttyS0,115200" \
   "${@}"

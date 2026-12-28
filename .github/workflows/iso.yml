@@ -1,0 +1,122 @@
+name: ISO
+
+# Builds a bootable RigelOS image. This is deliberately separate from CI: it
+# takes tens of minutes and needs a privileged container for chroot and loop
+# mounts, while CI must stay fast.
+#
+# The image is a pre-alpha: it boots to a console on a Debian 13 base with the
+# Rigel package set. The Rigel shell and compositor are not in it yet.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Publish the ISO as a release with this tag (e.g. v0.1.0-alpha1). Leave empty to only upload a build artifact."
+        required: false
+        type: string
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  iso:
+    name: Build live ISO
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+      options: --privileged
+    timeout-minutes: 150
+    steps:
+      - name: Install git for checkout
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+
+      - uses: actions/checkout@v4
+
+      - name: Install live-build toolchain
+        run: |
+          apt-get install -y --no-install-recommends \
+            live-build debootstrap squashfs-tools xorriso \
+            isolinux syslinux-efi syslinux-common \
+            grub-efi-amd64-bin grub-pc-bin mtools dosfstools \
+            zstd rsync xz-utils file fdisk
+
+      - name: Show tool versions
+        run: |
+          lb --version
+          debootstrap --version
+          xorriso --version | head -1
+
+      - name: Build ISO
+        run: |
+          build/scripts/build-iso.sh
+
+      - name: Inspect image
+        run: |
+          ls -lh build/out/
+          sha256sum build/out/*.iso
+          file build/out/*.iso
+          du -h build/out/*.iso
+
+      - name: Split image if it exceeds the release asset limit
+        id: split
+        run: |
+          set -euo pipefail
+          ISO=$(ls build/out/*.iso | head -1)
+          SIZE=$(stat -c %s "$ISO")
+          echo "iso_size=$SIZE" >> "$GITHUB_OUTPUT"
+          # GitHub release assets are capped at 2 GiB per file.
+          if [ "$SIZE" -gt 2000000000 ]; then
+            echo "Image is larger than 2 GB, splitting into parts"
+            split -b 1900M -d --numeric-suffixes=1 "$ISO" "${ISO}.part"
+            ls -lh "${ISO}".part*
+            echo "split=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "split=false" >> "$GITHUB_OUTPUT"
+          fi
+          ( cd build/out && sha256sum ./*.iso* > SHA256SUMS )
+          cat build/out/SHA256SUMS
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rigelos-iso
+          path: |
+            build/out/*.iso
+            build/out/*.iso.part*
+            build/out/SHA256SUMS
+          compression-level: 0
+          retention-days: 14
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: RigelOS ${{ inputs.release_tag || github.ref_name }}
+          prerelease: true
+          fail_on_unmatched_files: false
+          body: |
+            Pre-alpha RigelOS live image built from `${{ github.sha }}`.
+
+            **This image boots to a console.** The Rigel compositor and shell are
+            not included yet; see `docs/status.md` in the repository for the
+            precise state of every first-release requirement.
+
+            Boot it in a VM with:
+
+            ```
+            qemu-system-x86_64 -m 3072 -smp 2 -cdrom rigelos-0.1-amd64.iso
+            ```
+
+            Checksums are in `SHA256SUMS`. If the image exceeds GitHub's 2 GiB
+            asset limit it is published as numbered parts; concatenate them in
+            order before use.
+          files: |
+            build/out/*.iso
+            build/out/*.iso.part*
+            build/out/SHA256SUMS
