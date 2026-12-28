@@ -1,0 +1,23 @@
+# Build output
+/target
+/build/out/
+/build/live-build/config/binary*
+/build/live-build/config/chroot*
+/build/live-build/config/common*
+/build/live-build/config/bootstrap*
+/build/live-build/config/source*
+*.iso
+*.iso.sha256
+*.rpk
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+*.user
+
+# Local environment
+.env
+.env.local
+nix-result

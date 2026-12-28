@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "Rigel Design Tokens",
+  "version": "0.1.0",
+  "description": "Canonical colour, radius, motion and typography tokens for the Rigel Desktop Environment. Values are the source of truth for QML Theme singleton and the GTK/Qt platform theme.",
+  "color": {
+    "base": {
+      "void": "#08080D",
+      "background": "#0E0F17",
+      "surface": "#151624",
+      "surfaceRaised": "#1C1D2E",
+      "surfaceOverlay": "#23243A",
+      "borderSubtle": "#2A2B42",
+      "borderStrong": "#3A3C5A"
+    },
+    "text": {
+      "primary": "#F2F1FA",
+      "secondary": "#A9A8C4",
+      "tertiary": "#75748F",
+      "inverse": "#0E0F17"
+    },
+    "accent": {
+      "indigo": "#6C5CE7",
+      "indigoHover": "#7F70F0",
+      "indigoPressed": "#5A4AD6",
+      "violet": "#8B7BF0",
+      "lavender": "#C4B5FD",
+      "onAccent": "#FFFFFF"
+    },
+    "status": {
+      "success": "#3FBF8F",
+      "warning": "#E0A23F",
+      "danger": "#E0574F",
+      "info": "#4F9DE0"
+    },
+    "state": {
+      "hoverOverlay": "rgba(255,255,255,0.06)",
+      "pressedOverlay": "rgba(255,255,255,0.10)",
+      "focusRing": "rgba(139,123,240,0.85)",
+      "scrim": "rgba(6,6,12,0.55)"
+    }
+  },
+  "radius": {
+    "window": 14,
+    "panel": 18,
+    "control": 10,
+    "pill": 999,
+    "menu": 12
+  },
+  "blur": {
+    "windowBackdrop": 24,
+    "panelBackdrop": 32,
+    "overlayBackdrop": 40
+  },
+  "motion": {
+    "duration": {
+      "instant": 80,
+      "fast": 140,
+      "normal": 220,
+      "slow": 320,
+      "windowOpen": 260,
+      "missionControl": 300
+    },
+    "easing": {
+      "standard": "cubic-bezier(0.2, 0, 0, 1)",
+      "decelerate": "cubic-bezier(0, 0, 0.2, 1)",
+      "accelerate": "cubic-bezier(0.4, 0, 1, 1)",
+      "spring": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+    }
+  },
+  "typography": {
+    "family": {
+      "ui": "Inter",
+      "display": "Inter Display",
+      "mono": "JetBrains Mono"
+    },
+    "size": {
+      "caption": 11,
+      "small": 12,
+      "body": 13,
+      "bodyLarge": 15,
+      "title": 17,
+      "titleLarge": 22,
+      "display": 34
+    },
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "lineHeight": {
+      "tight": 1.15,
+      "normal": 1.4
+    }
+  },
+  "spacing": {
+    "xxs": 2,
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "xxl": 32
+  },
+  "shadow": {
+    "window": "0 18px 48px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06)",
+    "panel": "0 12px 32px rgba(0,0,0,0.45)",
+    "menu": "0 8px 24px rgba(0,0,0,0.40)"
+  }
+}

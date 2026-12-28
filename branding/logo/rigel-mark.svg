@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="RigelOS logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B1A33"/>
+      <stop offset="1" stop-color="#0E0F17"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="0.55" stop-color="#6C5CE7"/>
+      <stop offset="1" stop-color="#4C3FD6"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#6C5CE7" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#8B7BF0" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#C4B5FD"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#6C5CE7" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#6C5CE7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#glow)"/>
+
+  <!-- Orbit: an open ellipse suggesting a star's path -->
+  <g transform="rotate(-24 256 256)">
+    <ellipse cx="256" cy="256" rx="188" ry="112" fill="none" stroke="url(#arc)"
+             stroke-width="10" stroke-linecap="round" stroke-dasharray="470 120"
+             transform="rotate(18 256 256)"/>
+  </g>
+
+  <!-- Rigel mark: four-point star, long vertical axis -->
+  <path d="M256 88
+           C268 176 300 212 392 232
+           C300 252 268 288 256 376
+           C244 288 212 252 120 232
+           C212 212 244 176 256 88 Z"
+        fill="url(#star)"/>
+  <path d="M256 150
+           C263 200 280 220 330 232
+           C280 244 263 264 256 314
+           C249 264 232 244 182 232
+           C232 220 249 200 256 150 Z"
+        fill="#0E0F17" opacity="0.18"/>
+
+  <!-- Small companion star -->
+  <circle cx="372" cy="150" r="13" fill="#C4B5FD"/>
+</svg>
