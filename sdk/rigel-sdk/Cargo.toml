@@ -1,0 +1,20 @@
+[package]
+name = "rigel-sdk"
+description = "RigelOS application SDK: manifests, .rpk packages, permissions and signing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+semver.workspace = true
+sha2.workspace = true
+hex.workspace = true
+zstd.workspace = true
+tar.workspace = true
+ed25519-dalek.workspace = true
