@@ -1,0 +1,10 @@
+[package]
+name = "rigel-wm-core"
+description = "Display-free window, workspace and animation model for the Rigel compositor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

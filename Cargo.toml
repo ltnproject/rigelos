@@ -3,12 +3,15 @@ resolver = "2"
 members = [
     "sdk/rigel-sdk",
     "hardware/pnp",
+    "desktop/compositor/core",
+    "desktop/compositor",
 ]
 # The compositor binary needs Wayland/EGL/libinput headers and is built
 # explicitly; everything else must build on a bare CI runner.
 default-members = [
     "sdk/rigel-sdk",
     "hardware/pnp",
+    "desktop/compositor/core",
 ]
 
 [workspace.package]
@@ -17,7 +20,6 @@ edition = "2021"
 rust-version = "1.80"
 license = "Apache-2.0"
 repository = "https://github.com/ltnproject/rigelos"
-authors = ["RigelOS contributors"]
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

@@ -1,0 +1,16 @@
+[package]
+name = "rigel-compositor"
+description = "Wayland compositor for the Rigel Desktop Environment"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "rigel-compositor"
+path = "src/main.rs"
+
+# The Smithay backend will depend on rigel-wm-core (path = "core") once the
+# Wayland translation layer exists; see docs/roadmap.md phase 2.
+[dependencies]

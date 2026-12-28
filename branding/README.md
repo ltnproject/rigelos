@@ -6,6 +6,7 @@
 | --- | --- |
 | `logo/rigel-mark.svg` | Primary mark, app icon base (512×512, 116 px corner radius) |
 | `tokens/rigel.tokens.json` | Canonical design tokens consumed by QML and platform themes |
+| `wallpapers/rigel-vega.png` | Default desktop wallpaper, 2560×1440-class nebula over a lake |
 
 ## Identity
 
@@ -13,6 +14,15 @@ Rigel is the bright blue-white star in Orion. The mark is a four-point star
 crossed by an open orbital arc on a deep indigo field: a fixed reference point
 and a path around it. The system name is always written `RigelOS`; the desktop
 is `Rigel Desktop Environment`, abbreviated `RDE`; the shell is `Rigel Shell`.
+
+## Wallpaper
+
+The default wallpaper is `wallpapers/rigel-vega.png`: a violet nebula above a
+mountain lake under a crescent planet. It carries the identity colours into the
+desktop without competing with window content, which is why the composition
+keeps its brightest area to the upper third and the lower half stays dark enough
+for the dock and window shadows. Replace it only with artwork that holds the same
+indigo-to-violet range and keeps the centre calm.
 
 ## Colour
 

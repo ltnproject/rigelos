@@ -1,0 +1,8 @@
+module Rigel.Shell
+singleton Theme 1.0 Theme.qml
+MenuBar 1.0 MenuBar.qml
+Dock 1.0 Dock.qml
+Desktop 1.0 Desktop.qml
+ControlCenter 1.0 ControlCenter.qml
+Spotlight 1.0 Spotlight.qml
+MissionControl 1.0 MissionControl.qml

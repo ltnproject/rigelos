@@ -8,9 +8,9 @@ that code exists.
 | --- | --- | --- | --- |
 | 1 | Boots from USB | Not started | ISO pipeline is configuration only |
 | 2 | Installs to physical hardware | Not started | Calamares config unwritten beyond branding |
-| 3 | Custom Wayland compositor works | Not started | `rigel-compositor` is a skeleton; `rigel-wm-core` model tested |
-| 4 | Custom Rigel desktop works | Not started | QML exists, not wired to a session |
-| 5 | Menu bar and dock work | Not started | Static QML |
+| 3 | Custom Wayland compositor works | Partial | `rigel-wm-core` window model unit tested; `rigel-compositor` exits with "backend not implemented", no Smithay surface yet |
+| 4 | Custom Rigel desktop works | Not started | QML surfaces authored, no shell host process or session |
+| 5 | Menu bar and dock work | Not started | Static QML rendered only in the preview harness |
 | 6 | Windows can be moved and resized | Partial | Window/snap geometry logic unit tested in `rigel-wm-core`, no input path |
 | 7 | Keyboard and mouse work | Not started | libinput integration pending |
 | 8 | Graphics acceleration works | Not started | EGL/GBM renderer pending |
