@@ -1,0 +1,20 @@
+[package]
+name = "rigel-cli"
+description = "RigelOS command-line tools: package build/inspect and hardware database queries"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "rigel"
+path = "src/main.rs"
+
+[dev-dependencies]
+hex.workspace = true
+
+[dependencies]
+rigel-sdk = { path = "../../sdk/rigel-sdk" }
+rigel-pnp = { path = "../../hardware/pnp" }
+hex.workspace = true

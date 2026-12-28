@@ -313,6 +313,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "rigel-cli"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "rigel-pnp",
+ "rigel-sdk",
+]
+
+[[package]]
 name = "rigel-compositor"
 version = "0.1.0"
 

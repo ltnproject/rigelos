@@ -5,13 +5,16 @@ members = [
     "hardware/pnp",
     "desktop/compositor/core",
     "desktop/compositor",
+    "tools/rigel-cli",
 ]
-# The compositor binary needs Wayland/EGL/libinput headers and is built
-# explicitly; everything else must build on a bare CI runner.
+# The compositor binary is excluded from the default build: its Smithay backend
+# will need Wayland, EGL and libinput headers. Everything else must build on a
+# bare CI runner.
 default-members = [
     "sdk/rigel-sdk",
     "hardware/pnp",
     "desktop/compositor/core",
+    "tools/rigel-cli",
 ]
 
 [workspace.package]

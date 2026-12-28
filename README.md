@@ -64,6 +64,7 @@ Key decisions are recorded as ADRs in [`docs/decisions/`](docs/decisions/).
 | `desktop/shell`, `desktop/dock`, ... | QML shell components |
 | `applications/` | Native Rigel applications |
 | `sdk/` | Rust SDK: manifests, `.rpk` packages, permissions, signing |
+| `tools/rigel-cli` | `rigel` command-line tools for packages and the hardware database |
 | `installer/` | Calamares configuration and Rigel driver-selection module |
 | `branding/` | Logo, colour tokens, typography |
 | `tests/` | Image, hardware and integration test definitions |
@@ -77,6 +78,15 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
+
+The `rigel` command-line tool exercises the same libraries:
+
+```sh
+cargo run -p rigel-cli -- hwdb match hardware/compatibility/rigel-hwdb.toml pci:1002:73bf
+cargo run -p rigel-cli -- pkg inspect <file.rpk>
+```
+
+See [`tools/rigel-cli/README.md`](tools/rigel-cli/README.md).
 
 `make check` runs the same three commands in that order.
 
