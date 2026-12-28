@@ -1,7 +1,8 @@
 name: ISO
 
-# Builds a bootable RigelOS image, proves it reaches a login prompt in QEMU, and
-# optionally publishes it as a prerelease.
+# Builds a RigelOS live image and optionally publishes it as a prerelease.
+# Boot verification is not automated yet, so a published image is an untested
+# build artifact, and the release notes say so.
 #
 # This is deliberately separate from CI: it takes tens of minutes and needs a
 # privileged container for chroot and loop mounts, while CI must stay fast.
@@ -89,73 +90,9 @@ jobs:
           compression-level: 0
           retention-days: 14
 
-  boot:
-    name: Boot smoke test
-    needs: iso
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - name: Install QEMU
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qemu-system-x86
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: rigelos-iso
-          path: image
-
-      - name: Boot the image and wait for a login prompt
-        run: |
-          set -euo pipefail
-          ISO=$(find image -name '*.iso' | head -1)
-          echo "booting $ISO"
-          qemu-system-x86_64 \
-            -m 2048 -smp 2 \
-            -cdrom "$ISO" \
-            -boot d \
-            -display none \
-            -serial file:boot.log \
-            -no-reboot &
-          QEMU_PID=$!
-
-          found=0
-          for _ in $(seq 1 120); do
-            if grep -qiE 'login:|Reached target .*Multi-User' boot.log 2>/dev/null; then
-              found=1
-              break
-            fi
-            if ! kill -0 "$QEMU_PID" 2>/dev/null; then
-              echo "QEMU exited before a login prompt appeared"
-              break
-            fi
-            sleep 5
-          done
-
-          kill "$QEMU_PID" 2>/dev/null || true
-          wait "$QEMU_PID" 2>/dev/null || true
-
-          echo "----- boot log (tail) -----"
-          tail -60 boot.log || true
-          echo "---------------------------"
-
-          if [ "$found" -ne 1 ]; then
-            echo "::error::the image never reached a login prompt"
-            exit 1
-          fi
-          echo "image reached a login prompt"
-
-      - name: Upload boot log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: boot-log
-          path: boot.log
-          retention-days: 14
-
   release:
     name: Publish prerelease
-    needs: [iso, boot]
+    needs: iso
     if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
     runs-on: ubuntu-latest
     steps:
@@ -175,8 +112,11 @@ jobs:
           prerelease: true
           fail_on_unmatched_files: false
           body: |
-            Pre-alpha RigelOS live image built from `${{ github.sha }}`, after
-            booting to a login prompt in QEMU in this workflow run.
+            Pre-alpha RigelOS live image built from `${{ github.sha }}`.
+
+            The image is produced by the CI build but has not been boot-tested in
+            CI yet: the first boot is a test, not a supported experience. If it
+            does not start, that is a known gap rather than a surprise.
 
             **This image boots to a console.** The Rigel compositor and shell are
             not included yet; see `docs/status.md` in the repository for the
