@@ -1,8 +1,10 @@
 name: ISO
 
-# Builds a bootable RigelOS image. This is deliberately separate from CI: it
-# takes tens of minutes and needs a privileged container for chroot and loop
-# mounts, while CI must stay fast.
+# Builds a bootable RigelOS image, proves it reaches a login prompt in QEMU, and
+# optionally publishes it as a prerelease.
+#
+# This is deliberately separate from CI: it takes tens of minutes and needs a
+# privileged container for chroot and loop mounts, while CI must stay fast.
 #
 # The image is a pre-alpha: it boots to a console on a Debian 13 base with the
 # Rigel package set. The Rigel shell and compositor are not in it yet.
@@ -11,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Publish the ISO as a release with this tag (e.g. v0.1.0-alpha1). Leave empty to only upload a build artifact."
+        description: "Publish the ISO as a release with this tag (e.g. v0.1.0-alpha1). Leave empty to build and boot-test only."
         required: false
         type: string
   push:
@@ -63,20 +65,15 @@ jobs:
           du -h build/out/*.iso
 
       - name: Split image if it exceeds the release asset limit
-        id: split
         run: |
           set -euo pipefail
           ISO=$(ls build/out/*.iso | head -1)
           SIZE=$(stat -c %s "$ISO")
-          echo "iso_size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "image is $SIZE bytes"
           # GitHub release assets are capped at 2 GiB per file.
           if [ "$SIZE" -gt 2000000000 ]; then
-            echo "Image is larger than 2 GB, splitting into parts"
+            echo "image is larger than 2 GB, splitting into parts"
             split -b 1900M -d --numeric-suffixes=1 "$ISO" "${ISO}.part"
-            ls -lh "${ISO}".part*
-            echo "split=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "split=false" >> "$GITHUB_OUTPUT"
           fi
           ( cd build/out && sha256sum ./*.iso* > SHA256SUMS )
           cat build/out/SHA256SUMS
@@ -92,8 +89,85 @@ jobs:
           compression-level: 0
           retention-days: 14
 
+  boot:
+    name: Boot smoke test
+    needs: iso
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: rigelos-iso
+          path: image
+
+      - name: Boot the image and wait for a login prompt
+        run: |
+          set -euo pipefail
+          ISO=$(find image -name '*.iso' | head -1)
+          echo "booting $ISO"
+          qemu-system-x86_64 \
+            -m 2048 -smp 2 \
+            -cdrom "$ISO" \
+            -boot d \
+            -display none \
+            -serial file:boot.log \
+            -no-reboot &
+          QEMU_PID=$!
+
+          found=0
+          for _ in $(seq 1 120); do
+            if grep -qiE 'login:|Reached target .*Multi-User' boot.log 2>/dev/null; then
+              found=1
+              break
+            fi
+            if ! kill -0 "$QEMU_PID" 2>/dev/null; then
+              echo "QEMU exited before a login prompt appeared"
+              break
+            fi
+            sleep 5
+          done
+
+          kill "$QEMU_PID" 2>/dev/null || true
+          wait "$QEMU_PID" 2>/dev/null || true
+
+          echo "----- boot log (tail) -----"
+          tail -60 boot.log || true
+          echo "---------------------------"
+
+          if [ "$found" -ne 1 ]; then
+            echo "::error::the image never reached a login prompt"
+            exit 1
+          fi
+          echo "image reached a login prompt"
+
+      - name: Upload boot log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-log
+          path: boot.log
+          retention-days: 14
+
+  release:
+    name: Publish prerelease
+    needs: [iso, boot]
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rigelos-iso
+          path: image
+
+      - name: Show files to publish
+        run: ls -lh image/
+
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
@@ -101,7 +175,8 @@ jobs:
           prerelease: true
           fail_on_unmatched_files: false
           body: |
-            Pre-alpha RigelOS live image built from `${{ github.sha }}`.
+            Pre-alpha RigelOS live image built from `${{ github.sha }}`, after
+            booting to a login prompt in QEMU in this workflow run.
 
             **This image boots to a console.** The Rigel compositor and shell are
             not included yet; see `docs/status.md` in the repository for the
@@ -113,10 +188,11 @@ jobs:
             qemu-system-x86_64 -m 3072 -smp 2 -cdrom rigelos-0.1-amd64.iso
             ```
 
+            The live user is `user` with no password, as Debian live defaults to.
             Checksums are in `SHA256SUMS`. If the image exceeds GitHub's 2 GiB
             asset limit it is published as numbered parts; concatenate them in
             order before use.
           files: |
-            build/out/*.iso
-            build/out/*.iso.part*
-            build/out/SHA256SUMS
+            image/*.iso
+            image/*.iso.part*
+            image/SHA256SUMS
