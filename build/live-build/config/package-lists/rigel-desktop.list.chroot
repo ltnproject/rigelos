@@ -1,0 +1,21 @@
+# Desktop session packages.
+#
+# The Qt 6 QML modules are needed by the Rigel Shell. The shell host process
+# itself does not exist yet, so these packages are staged for the session
+# work in Phase 3-4 and are not yet referenced by any autostart unit.
+qt6-wayland
+libqt6svg6
+libqt6core6
+libqt6gui6
+libqt6qml6
+libqt6quick6
+qml6-module-qtquick
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
+qml6-module-qtquick-window
+qml6-module-qtqml-workerscript
+mesa-vulkan-drivers
+libgl1-mesa-dri
+libegl1
+libinput10
+fonts-noto-color-emoji

@@ -1,0 +1,22 @@
+# Firmware and drivers. Essential Drivers are always installed, matching the
+# installer's driver-selection screen: a machine that installs successfully
+# must boot to a working display, network and storage stack without the user
+# choosing anything.
+firmware-linux
+firmware-linux-free
+firmware-linux-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-amd-graphics
+firmware-misc-nonfree
+intel-microcode
+amd64-microcode
+mesa-va-drivers
+mesa-vdpau-drivers
+cups
+cups-filters
+printer-driver-all
+sane-utils
+sane-airscan

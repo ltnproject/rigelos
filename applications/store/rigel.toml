@@ -1,0 +1,29 @@
+# Rigel package manifest.
+# Schema and validation live in sdk/rigel-sdk/src/manifest.rs; CI parses every
+# manifest in this directory, so an invalid table fails the build.
+
+[package]
+id = "os.rigel.store"
+name = "Rigel Store"
+version = "0.1.0"
+kind = "application"
+architecture = "any"
+runtime = "qml"
+entrypoint = "qml/Main.qml"
+description = "Install Rigel packages, drivers and compatible applications."
+homepage = "https://github.com/ltnproject/rigelos"
+license = "Apache-2.0"
+
+[requirements]
+rigel = ">=0.1"
+memory_mb = 512
+display = true
+
+[permissions]
+filesystem = ["system:read"]
+network = true
+
+[integration]
+categories = ["PackageManager"]
+mime_types = []
+icon = "icons/store.png"

@@ -63,8 +63,10 @@ applications wrap the same steps.
 
 ## Known gaps
 
-- Calamares is installed by hook but its module configuration is still being
-  written; the installer currently would run with upstream defaults.
+- Calamares configuration exists in `installer/` but has never run. The module
+  sequence, partitioning policy and branding are unverified against Calamares
+  3.3, and the driver-selection module is deliberately left out of the sequence
+  because its packages do not exist yet.
 - No Rigel kernel package exists yet; the ISO uses the Debian kernel with a
   config fragment applied only when `system/kernel/` produces a package.
 - Secure Boot signing is not implemented. The ISO boots with Secure Boot

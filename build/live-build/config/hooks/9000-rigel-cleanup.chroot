@@ -1,0 +1,9 @@
+#!/bin/sh
+# Shrink the image and remove build-host state.
+set -e
+
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+rm -rf /tmp/* /var/tmp/*
+: > /etc/machine-id
+find /var/log -type f -exec truncate -s 0 {} +

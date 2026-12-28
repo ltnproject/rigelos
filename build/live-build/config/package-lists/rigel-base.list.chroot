@@ -1,0 +1,41 @@
+# Base system for every RigelOS image.
+#
+# This list is a target set: it has not yet been resolved against a Debian 13
+# archive by a successful `lb build`. Unknown package names fail the build
+# loudly rather than being skipped, which is the behaviour we want while the
+# image is being brought up.
+systemd
+systemd-sysv
+systemd-resolved
+dbus
+apt
+sudo
+ca-certificates
+curl
+wget
+xz-utils
+zstd
+rsync
+less
+nano
+iproute2
+iputils-ping
+nftables
+network-manager
+wireless-regdb
+iw
+modemmanager
+bluez
+bluez-firmware
+pipewire
+pipewire-pulse
+wireplumber
+alsa-ucm-conf
+alsa-topology-conf
+libspa-0.2-bluetooth
+fonts-inter
+fonts-jetbrains-mono
+locales
+tzdata
+keyboard-configuration
+console-setup

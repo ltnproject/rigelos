@@ -1,0 +1,20 @@
+# Calamares branding for RigelOS. Colours match branding/tokens/rigel.tokens.json.
+---
+componentName: rigelos
+
+strings:
+    productName: RigelOS
+    shortProductName: RigelOS
+    version: 0.1
+    shortVersion: "0.1"
+    versionedName: RigelOS 0.1 "Vega"
+    shortVersionedName: RigelOS 0.1
+    bootloaderEntryName: RigelOS
+    productUrl: https://github.com/ltnproject/rigelos
+    supportUrl: https://github.com/ltnproject/rigelos/issues
+    releaseNotesUrl: https://github.com/ltnproject/rigelos/blob/main/docs/status.md
+
+style:
+    sidebarBackground: "#0E0F17"
+    sidebarText: "#F2F1FA"
+    sidebarTextSelect: "#6C5CE7"

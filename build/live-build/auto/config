@@ -1,0 +1,29 @@
+#!/bin/sh
+# live-build configuration for RigelOS.
+#
+# Invoked by `lb build` from the scratch tree that build/scripts/build-iso.sh
+# prepares. Keep this file free of environment-specific paths: everything it
+# needs is either a Debian archive or staged into config/includes.chroot by
+# the build script.
+set -e
+
+lb config noauto \
+  --mode debian \
+  --distribution trixie \
+  --architectures amd64 \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --binary-images iso-hybrid \
+  --bootloader grub-efi \
+  --debian-installer none \
+  --apt-recommends false \
+  --apt-indices false \
+  --firmware-chroot true \
+  --iso-application "RigelOS" \
+  --iso-preparer "RigelOS Project" \
+  --iso-publisher "RigelOS Project; https://github.com/ltnproject/rigelos" \
+  --iso-volume "RIGELOS_0_1" \
+  --memtest none \
+  --syslinux-theme none \
+  --zsync false \
+  --bootappend-live "boot=live components quiet splash loglevel=3" \
+  "${@}"

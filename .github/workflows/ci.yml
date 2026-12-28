@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace
+
+  scripts:
+    name: Build scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Shellcheck
+        run: shellcheck --severity=warning build/scripts/*.sh build/live-build/config/hooks/*.chroot build/live-build/auto/config
+      - name: Bash syntax
+        run: for f in build/scripts/*.sh; do bash -n "$f"; done
+
+  docs:
+    name: Documentation links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check relative Markdown links resolve
+        run: |
+          fail=0
+          while IFS= read -r file; do
+            dir=$(dirname "$file")
+            for link in $(grep -oE '\]\([^)#]+' "$file" | sed 's/^](//'); do
+              case "$link" in
+                http://*|https://*|mailto:*) continue ;;
+              esac
+              if [ ! -e "$dir/$link" ]; then
+                echo "broken link in $file: $link"
+                fail=1
+              fi
+            done
+          done < <(git ls-files '*.md')
+          exit $fail

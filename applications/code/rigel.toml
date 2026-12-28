@@ -1,0 +1,28 @@
+# Rigel package manifest.
+# Schema and validation live in sdk/rigel-sdk/src/manifest.rs; CI parses every
+# manifest in this directory, so an invalid table fails the build.
+
+[package]
+id = "os.rigel.code"
+name = "Rigel Code"
+version = "0.1.0"
+kind = "application"
+architecture = "any"
+runtime = "qml"
+entrypoint = "qml/Main.qml"
+description = "Text and code editor with syntax highlighting and project search."
+homepage = "https://github.com/ltnproject/rigelos"
+license = "Apache-2.0"
+
+[requirements]
+rigel = ">=0.1"
+memory_mb = 512
+display = true
+
+[permissions]
+filesystem = ["home:read", "documents:write", "config:write"]
+
+[integration]
+categories = ["Development", "TextEditor"]
+mime_types = ["text/plain", "application/json"]
+icon = "icons/code.png"

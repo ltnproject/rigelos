@@ -1,0 +1,22 @@
+#!/bin/sh
+# Identify the image as RigelOS in /usr/lib/os-release. /etc/os-release is a
+# relative symlink to this file on Debian, so writing here keeps both views
+# consistent.
+set -e
+
+cat > /usr/lib/os-release <<'EOF'
+NAME="RigelOS"
+PRETTY_NAME="RigelOS 0.1 (Vega)"
+VERSION_ID="0.1"
+VERSION="0.1 (Vega)"
+VERSION_CODENAME=vega
+ID=rigelos
+ID_LIKE=debian
+HOME_URL="https://github.com/ltnproject/rigelos"
+SUPPORT_URL="https://github.com/ltnproject/rigelos/issues"
+BUG_REPORT_URL="https://github.com/ltnproject/rigelos/issues"
+EOF
+
+cat > /etc/issue <<'EOF'
+RigelOS 0.1 (Vega) \n \l
+EOF

@@ -73,29 +73,45 @@ Key decisions are recorded as ADRs in [`docs/decisions/`](docs/decisions/).
 ### Rust components
 
 ```sh
-cargo test --workspace          # core, pnp, sdk, wm-core
-cargo clippy --workspace -- -D warnings
 cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 ```
 
-The compositor binary is excluded from the default workspace build because it
-needs Wayland, EGL and libinput development headers plus a Smithay-compatible
-toolchain:
+`make check` runs the same three commands in that order.
+
+The workspace currently builds with no system dependencies beyond a Rust
+toolchain: `rigel-compositor` is a skeleton that reports its backend is not
+implemented, so it does not link Smithay, EGL or libinput yet. When the Smithay
+backend lands, the compositor will move behind a feature flag and require:
 
 ```sh
 sudo apt install libwayland-dev libegl1-mesa-dev libinput-dev libudev-dev \
                  libgbm-dev libpixman-1-dev libxkbcommon-dev
-cargo build -p rigel-compositor
 ```
+
+### Shell preview
+
+The QML surfaces render in a plain Qt 6 window for design review:
+
+```sh
+qml desktop/shell/qml/Main.qml
+```
+
+This is a static harness, not a session. See
+[`desktop/shell/README.md`](desktop/shell/README.md).
 
 ### ISO
 
 ```sh
-sudo build/scripts/build-iso.sh          # produces build/out/rigelos-*.iso
+sudo build/scripts/build-iso.sh          # produces build/out/rigelos-0.1-amd64.iso
+build/scripts/make-usb.sh <image.iso> /dev/sdX
 ```
 
-Requires `live-build` on a Debian 13 host (or the provided container). The
-pipeline is documented in [`docs/iso-build.md`](docs/iso-build.md).
+Requires `live-build` and the packaging tools listed in
+[`docs/iso-build.md`](docs/iso-build.md). The configuration is complete enough to
+attempt a build but no ISO has been produced yet, so treat the first run as
+debugging work rather than a release step.
 
 ## Hardware and driver policy
 

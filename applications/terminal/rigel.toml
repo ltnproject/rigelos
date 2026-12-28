@@ -1,0 +1,28 @@
+# Rigel package manifest.
+# Schema and validation live in sdk/rigel-sdk/src/manifest.rs; CI parses every
+# manifest in this directory, so an invalid table fails the build.
+
+[package]
+id = "os.rigel.terminal"
+name = "Rigel Terminal"
+version = "0.1.0"
+kind = "application"
+architecture = "any"
+runtime = "native"
+entrypoint = "bin/rigel-terminal"
+description = "Terminal emulator with profiles, splits and shell integration."
+homepage = "https://github.com/ltnproject/rigelos"
+license = "Apache-2.0"
+
+[requirements]
+rigel = ">=0.1"
+memory_mb = 512
+display = true
+
+[permissions]
+filesystem = ["home:read"]
+
+[integration]
+categories = ["TerminalEmulator", "System"]
+mime_types = []
+icon = "icons/terminal.png"

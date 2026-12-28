@@ -1,0 +1,10 @@
+#!/bin/sh
+# Enable the services a desktop session needs. Nothing Rigel-specific is
+# enabled here because no Rigel daemon exists yet; adding a unit for a binary
+# that is not shipped would only produce a failed boot unit.
+set -e
+
+systemctl enable NetworkManager.service
+systemctl enable bluetooth.service
+systemctl enable cups.service || true
+systemctl set-default graphical.target

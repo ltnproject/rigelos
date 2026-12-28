@@ -1,0 +1,132 @@
+# Rigel hardware database, version 1.
+#
+# Every record here is a claim about real hardware. The entries below are the
+# starting set for the patterns RigelOS actually ships support for; each one is
+# marked with the support tier documented in docs/hardware-support-policy.md and
+# must be verified on real hardware before the tier is raised.
+#
+# Rules enforced by hardware/pnp/src/hwdb.rs:
+#   - `kernel-module` entries need `module`, `firmware`/`userspace`/`vendor`
+#     entries need `package`.
+#   - `unsupported` entries document a known-bad device and may not declare
+#     anything installable.
+#   - Patterns use canonical hardware IDs (`pci:VVVV:DDDD`, `usb:VVVV:PPPP`)
+#     with `*` and `?` globs.
+#
+# Windows drivers are never installed by this database. See
+# docs/driver-compatibility.md for why per-class compatibility work is required.
+
+version = 1
+
+# --- Graphics -------------------------------------------------------------
+
+[[drivers]]
+id = "amdgpu"
+name = "AMD GPU, amdgpu kernel driver"
+kind = "kernel-module"
+tier = "core"
+module = "amdgpu"
+match = ["pci:1002:*"]
+priority = 60
+notes = "In-tree Mesa stack; no proprietary component required."
+
+[[drivers]]
+id = "i915"
+name = "Intel graphics, i915 kernel driver"
+kind = "kernel-module"
+tier = "core"
+module = "i915"
+match = ["pci:8086:*"]
+priority = 40
+notes = "Broad match is intentional: Intel integrates graphics into many parts. Device-level records refine names."
+
+[[drivers]]
+id = "nouveau"
+name = "NVIDIA GPU, nouveau kernel driver"
+kind = "kernel-module"
+tier = "extended"
+module = "nouveau"
+match = ["pci:10de:*"]
+priority = 30
+notes = "Open driver. Performance and power management trail the vendor driver."
+
+[[drivers]]
+id = "nvidia-proprietary"
+name = "NVIDIA proprietary driver"
+kind = "vendor"
+tier = "vendor"
+package = "nvidia-driver"
+match = ["pci:10de:*"]
+priority = 80
+notes = "Opt-in only. Requires explicit user confirmation and a reboot; conflicts with nouveau."
+
+# --- Network --------------------------------------------------------------
+
+[[drivers]]
+id = "iwlwifi"
+name = "Intel wireless, iwlwifi"
+kind = "firmware"
+tier = "core"
+package = "firmware-iwlwifi"
+match = ["pci:8086:*"]
+priority = 70
+notes = "Firmware package plus in-tree iwlwifi module."
+
+[[drivers]]
+id = "rtw88"
+name = "Realtek wireless, rtw88"
+kind = "firmware"
+tier = "extended"
+package = "firmware-realtek"
+match = ["pci:10ec:*"]
+priority = 45
+
+# --- Input ----------------------------------------------------------------
+
+[[drivers]]
+id = "libinput-generic"
+name = "Generic HID input"
+kind = "kernel-module"
+tier = "core"
+module = "hid_multitouch"
+match = ["usb:*:*"]
+priority = 10
+notes = "Fallback for HID devices that expose a standard boot or multitouch interface."
+
+# --- Documented as not supported -----------------------------------------
+
+[[drivers]]
+id = "legacy-fglrx"
+name = "AMD Catalyst / fglrx (historic)"
+kind = "vendor"
+tier = "unsupported"
+match = ["pci:1002:7910"]
+notes = "Removed from Linux long ago. No install path exists and none will be added."
+
+# --- Device names ---------------------------------------------------------
+# Used only to label hardware in the device manager and diagnostics.
+
+[[devices]]
+id = "amd-radeon-rx-7000"
+name = "AMD Radeon RX 7000 series"
+match = ["pci:1002:73*"]
+
+[[devices]]
+id = "intel-uhd-620"
+name = "Intel UHD Graphics 620"
+match = ["pci:8086:5917"]
+
+[[devices]]
+id = "nvidia-rtx-3000"
+name = "NVIDIA GeForce RTX 30 series"
+match = ["pci:10de:22*"]
+
+[[devices]]
+id = "intel-ax200"
+name = "Intel Wi-Fi 6 AX200"
+match = ["pci:8086:2723"]
+
+[[devices]]
+id = "realtek-rtl8822ce"
+name = "Realtek RTL8822CE wireless"
+match = ["pci:10ec:c822"]
